@@ -7,11 +7,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -q wrench-esp.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
       - name: Build espd helper (NDK, arm64)
+        working-directory: wrench-esp
         run: |
           mkdir -p app/src/main/assets
           "$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++" \
@@ -21,8 +24,9 @@ jobs:
         with:
           gradle-version: 8.7
       - name: Build APK
+        working-directory: wrench-esp
         run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: WrenchESP-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: wrench-esp/app/build/outputs/apk/debug/app-debug.apk
